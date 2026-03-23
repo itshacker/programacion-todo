@@ -1,0 +1,66 @@
+[
+  {
+    "nombre": "Poción de energía",
+    "categoria": "recuperacion",
+    "contenedor": "frasco",
+    "usos": 5,
+    "elemento": "electricidad",
+    "energia": 12
+  },
+  {
+    "nombre": "Poción pequeña",
+    "categoria": "recuperacion",
+    "contenedor": "unidad",
+    "usos": 3,
+    "elemento": null,
+    "energia": 5
+  },
+  {
+    "nombre": "Antídoto",
+    "categoria": "cura",
+    "contenedor": "unidad",
+    "usos": 1,
+    "elemento": null,
+    "energia": 4
+  },
+  {
+    "nombre": "Elixir curativo",
+    "categoria": "cura",
+    "contenedor": "frasco",
+    "usos": 2,
+    "elemento": "agua",
+    "energia": 8
+  },
+  {
+    "nombre": "Bomba eléctrica",
+    "categoria": "ataque",
+    "contenedor": "unidad",
+    "usos": 1,
+    "elemento": "electricidad",
+    "energia": 20
+  },
+  {
+    "nombre": "Granada de fuego",
+    "categoria": "ataque",
+    "contenedor": "unidad",
+    "usos": 1,
+    "elemento": "fuego",
+    "energia": 18
+  },
+  {
+    "nombre": "Cristal de mejora",
+    "categoria": "mejora",
+    "contenedor": "cofre",
+    "usos": 4,
+    "elemento": "tierra",
+    "energia": 7
+  },
+  {
+    "nombre": "Suero de velocidad",
+    "categoria": "mejora",
+    "contenedor": "frasco",
+    "usos": 2,
+    "elemento": null,
+    "energia": 6
+  }
+]

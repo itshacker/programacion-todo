@@ -1,0 +1,137 @@
+
+╔══════════════════════════════════════════════════════════╗
+║     EJEMPLO REAL — ENUNCIADO NUEVO RESUELTO PASO A PASO ║
+╚══════════════════════════════════════════════════════════╝
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ENUNCIADO INVENTADO (del estilo que te puede poner)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Crea un archivo llamado ejercicio7.js
+  Levanta un servidor Express en el puerto 3000
+  Configura el middleware para recibir JSON
+  Crea los siguientes endpoints usando el archivo coches.json:
+
+    GET    /coches          → obtener todos los coches
+    POST   /coches          → añadir un nuevo coche
+    PUT    /coches/:id      → actualizar un coche por id
+    DELETE /coches/:id      → eliminar un coche por id
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ EJ6 ORIGINAL  vs  LO QUE ESCRIBES TÚ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+EJ6 dice esto:                          Tú escribes esto:
+──────────────────────────────────────────────────────────
+
+const ARCHIVO = path.join(              const ARCHIVO = path.join(
+  __dirname, 'peliculas.json');    →      __dirname, 'coches.json');
+
+
+app.get('/peliculas', ...        →      app.get('/coches', ...
+
+app.post('/peliculas', ...       →      app.post('/coches', ...
+
+app.put('/peliculas/:id', ...    →      app.put('/coches/:id', ...
+
+app.delete('/peliculas/:id', ... →      app.delete('/coches/:id', ...
+
+
+EL RESTO DEL CÓDIGO ES COPIA EXACTA. NO CAMBIAS NADA MÁS.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ASÍ QUEDA EL ARCHIVO ejercicio7.js COMPLETO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+const express = require('express');
+const fs      = require('fs');
+const path    = require('path');
+
+const app  = express();
+const PORT = 3000;
+
+app.use(express.json());
+
+const ARCHIVO = path.join(__dirname, 'coches.json'); // <-- CAMBIADO
+
+function leerDatos() {
+    return JSON.parse(fs.readFileSync(ARCHIVO, 'utf-8'));
+}
+function guardarDatos(datos) {
+    fs.writeFileSync(ARCHIVO, JSON.stringify(datos, null, 2), 'utf-8');
+}
+
+app.get('/coches', (req, res) => {                   // <-- CAMBIADO
+    res.json(leerDatos());
+});
+
+app.post('/coches', (req, res) => {                  // <-- CAMBIADO
+    const datos = leerDatos();
+    const nuevo = req.body;
+    nuevo.id = datos.length > 0 ? Math.max(...datos.map(d => d.id)) + 1 : 1;
+    datos.push(nuevo);
+    guardarDatos(datos);
+    res.status(201).json(nuevo);
+});
+
+app.put('/coches/:id', (req, res) => {               // <-- CAMBIADO
+    const datos  = leerDatos();
+    const id     = parseInt(req.params.id);
+    const indice = datos.findIndex(d => d.id === id);
+    if (indice === -1) return res.status(404).json({ error: 'No encontrado' });
+    datos[indice] = { ...datos[indice], ...req.body };
+    guardarDatos(datos);
+    res.json(datos[indice]);
+});
+
+app.delete('/coches/:id', (req, res) => {            // <-- CAMBIADO
+    const datos     = leerDatos();
+    const id        = parseInt(req.params.id);
+    const indice    = datos.findIndex(d => d.id === id);
+    if (indice === -1) return res.status(404).json({ error: 'No encontrado' });
+    const eliminado = datos.splice(indice, 1)[0];
+    guardarDatos(datos);
+    res.json({ mensaje: 'Eliminado', coche: eliminado });  // <-- CAMBIADO
+});
+
+app.listen(PORT, () => {
+    console.log(`Servidor en http://localhost:${PORT}`);
+});
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ Y EL ARCHIVO coches.json LO CREAS ASÍ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[
+  {
+    "id": 1,
+    "marca": "Toyota",
+    "modelo": "Corolla"
+  },
+  {
+    "id": 2,
+    "marca": "Ford",
+    "modelo": "Focus"
+  }
+]
+
+Los campos (marca, modelo) los pones según lo que diga
+el enunciado. Si no dice nada, te los inventas con sentido.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ COMPARACIÓN FINAL — EJ6 vs EJERCICIO7 vs TU EXAMEN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+              EJ6              EJERCICIO7         TU EXAMEN
+              ─────────────────────────────────────────────
+Archivo:      ejercicio6.js    ejercicio7.js      bloqueC.js
+JSON:         peliculas.json   coches.json        carta.json
+Ruta:         /peliculas       /coches            /carta
+Campos:       titulo + año     marca + modelo     nombre + precio
+
+CÓDIGO:       IGUAL            IGUAL              IGUAL

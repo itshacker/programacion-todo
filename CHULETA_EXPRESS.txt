@@ -1,0 +1,267 @@
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    CHULETA MAESTRA DE EXPRESS - EXAMEN                     ║
+║         Todo lo que te pueden pedir. Compáralo con tus ejercicios.         ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ LO PRIMERO QUE HACES SIEMPRE — EN CUALQUIER EJERCICIO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Crear la carpeta del ejercicio
+2. Abrir esa carpeta en VS Code
+3. En la terminal:
+      npm init -y
+      npm install express
+4. Crear el archivo .js (index.js o ejercicioX.js según diga el enunciado)
+5. Crear el archivo .json SI el ejercicio lo pide
+6. Ejecutar: node nombrearchivo.js
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ EL ESQUELETO — SIEMPRE AL PRINCIPIO DE CUALQUIER ARCHIVO .js
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Esto va SIEMPRE. Da igual el ejercicio. Es lo primero que escribes:
+
+    const express = require('express');   // importar Express
+    const app     = express();            // crear la app
+    const PORT    = 3000;                 // o 5000, lo que diga el enunciado
+
+    app.use(express.json());              // middleware JSON — SIEMPRE
+
+    // ... aquí van los endpoints ...
+
+    app.listen(PORT, () => {
+        console.log(`Servidor en http://localhost:${PORT}`);
+    });
+
+Si el ejercicio usa archivos JSON, añades también:
+    const fs   = require('fs');
+    const path = require('path');
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ CASOS POSIBLES — QUÉ TE PUEDEN PEDIR Y DÓNDE LO TIENES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+CASO 1: "Solo un console.log, sin servidor"
+  → Igual que EJ1
+  → No necesitas Express ni nada
+  → Solo: console.log("tu mensaje");
+  → Ejecutas: node index.js
+  → NO hace falta npm install express
+
+
+──────────────────────────────────────────────────────────────
+
+CASO 2: "Rutas que devuelven mensajes de texto o JSON simple"
+  → Igual que EJ2
+  → No hay archivo JSON, todo son mensajes
+  → Código clave:
+        app.get('/productos', (req, res) => {
+            res.json({ mensaje: 'listado de productos' });
+        });
+  → Para todos los verbos en una misma ruta usa app.all():
+        app.all('*', (req, res) => {
+            res.json({ mensaje: 'ruta no encontrada', metodo: req.method });
+        });
+
+
+──────────────────────────────────────────────────────────────
+
+CASO 3: "Lista de datos en memoria + filtro por parámetro en la URL"
+  → Igual que EJ3
+  → Los datos están en un array dentro del .js, no en un archivo JSON
+  → El filtro viene en la URL después del ?: /productos?precioMax=200
+  → req.query recoge esos parámetros
+  → Código clave:
+        let productos = [ {nombre:'x', precio:100}, ... ];
+
+        app.get('/api/products', (req, res) => {
+            let resultado = productos;
+            if (req.query.precioMax) {
+                const max = parseInt(req.query.precioMax);
+                resultado = productos.filter(p => p.precio <= max);
+            }
+            res.json({ descripcion: 'Productos', items: resultado });
+        });
+
+        app.post('/api/products', (req, res) => {
+            productos.push(req.body);
+            res.json({ mensaje: 'Producto agregado', producto: req.body });
+        });
+
+
+──────────────────────────────────────────────────────────────
+
+CASO 4: "Rutas organizadas en módulos separados con Router"
+  → Igual que EJ4
+  → express.Router() crea un mini-servidor de rutas
+  → Luego lo conectas al principal con app.use()
+  → Código clave:
+        const productosRouter = express.Router();
+
+        productosRouter.get('/', (req, res) => { ... });
+        productosRouter.post('/', (req, res) => { ... });
+        productosRouter.put('/:id', (req, res) => { ... });
+        productosRouter.delete('/:id', (req, res) => { ... });
+
+        app.use('/productos', productosRouter);
+        // Ahora GET /productos llama al .get('/') del router
+
+
+──────────────────────────────────────────────────────────────
+
+CASO 5: "Middleware personalizado que se ejecuta en cada petición"
+  → Igual que EJ5
+  → Un middleware es una función con (req, res, next)
+  → SIEMPRE tiene que llamar a next() al final
+  → Si no llamas a next() la petición se queda colgada
+  → Código clave:
+        var requestTime = function (req, res, next) {
+            console.log(`Request a ${req.baseUrl} ${Date.now()}`);
+            next();  // <-- OBLIGATORIO
+        };
+
+        app.use(requestTime);  // se aplica a TODAS las peticiones
+
+
+──────────────────────────────────────────────────────────────
+
+CASO 6: "CRUD completo leyendo y escribiendo un archivo JSON"
+  → Igual que EJ6 y que TU EXAMEN (bloqueC.js)
+  → Necesitas: archivo .js + archivo .json en la misma carpeta
+  → Las funciones leer/guardar son SIEMPRE iguales, solo cambia el nombre
+  → Código clave COMPLETO:
+
+        const fs   = require('fs');
+        const path = require('path');
+
+        const ARCHIVO = path.join(__dirname, 'carta.json');
+        // cambia 'carta.json' por el nombre que diga el enunciado
+
+        function leerDatos() {
+            return JSON.parse(fs.readFileSync(ARCHIVO, 'utf-8'));
+        }
+
+        function guardarDatos(datos) {
+            fs.writeFileSync(ARCHIVO, JSON.stringify(datos, null, 2), 'utf-8');
+        }
+
+        // GET — devolver todo
+        app.get('/carta', (req, res) => {
+            res.json(leerDatos());
+        });
+
+        // POST — añadir nuevo
+        app.post('/carta', (req, res) => {
+            const datos   = leerDatos();
+            const nuevo   = req.body;
+            nuevo.id      = datos.length > 0 ? Math.max(...datos.map(d => d.id)) + 1 : 1;
+            datos.push(nuevo);
+            guardarDatos(datos);
+            res.status(201).json(nuevo);
+        });
+
+        // PUT — actualizar por id
+        app.put('/carta/:id', (req, res) => {
+            const datos  = leerDatos();
+            const id     = parseInt(req.params.id);
+            const indice = datos.findIndex(d => d.id === id);
+            if (indice === -1) return res.status(404).json({ error: 'No encontrado' });
+            datos[indice] = { ...datos[indice], ...req.body };
+            guardarDatos(datos);
+            res.json(datos[indice]);
+        });
+
+        // DELETE — eliminar por id
+        app.delete('/carta/:id', (req, res) => {
+            const datos     = leerDatos();
+            const id        = parseInt(req.params.id);
+            const indice    = datos.findIndex(d => d.id === id);
+            if (indice === -1) return res.status(404).json({ error: 'No encontrado' });
+            const eliminado = datos.splice(indice, 1)[0];
+            guardarDatos(datos);
+            res.json({ mensaje: 'Eliminado', elemento: eliminado });
+        });
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ COMPARATIVA: TU EXAMEN vs TUS EJERCICIOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Tu examen pedía:
+  - archivo bloqueC.js          → igual que ejercicio6.js
+  - servidor puerto 5000        → igual que ejercicio6.js (solo cambia el número)
+  - middleware express.json()   → igual que todos los ejercicios
+  - GET /carta                  → igual que GET /peliculas del ej6
+  - POST /carta                 → igual que POST /peliculas del ej6
+  - PUT /carta/:id              → igual que PUT /peliculas/:id del ej6
+  - DELETE /carta/:id           → igual que DELETE /peliculas/:id del ej6
+
+CONCLUSIÓN: Tu examen ES el ejercicio 6, con diferente nombre de ruta y JSON.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ LO QUE CAMBIA SEGÚN EL ENUNCIADO — Y LO QUE NO CAMBIA NUNCA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CAMBIA según el enunciado:
+  - Nombre del archivo .js      (bloqueC.js / ejercicio6.js / index.js)
+  - Puerto                      (3000 / 5000)
+  - Nombre de la ruta           (/carta / /peliculas / /productos)
+  - Nombre del archivo JSON     (carta.json / peliculas.json)
+  - Campos del objeto           (nombre+precio / titulo+año / etc.)
+
+NO CAMBIA NUNCA:
+  - require('express') y require('fs')
+  - app.use(express.json())
+  - Las funciones leerDatos() y guardarDatos()
+  - La lógica del GET, POST, PUT, DELETE
+  - parseInt(req.params.id) para convertir el id
+  - findIndex para buscar por id
+  - splice para eliminar
+  - ...spread para actualizar
+  - app.listen() al final
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ COSAS QUE SIEMPRE SE OLVIDAN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. app.use(express.json()) — sin esto req.body es undefined en POST y PUT
+
+2. parseInt(req.params.id) — el id llega como STRING, hay que convertirlo a número
+   Si no lo conviertes, el findIndex nunca encuentra nada porque "3" !== 3
+
+3. next() en los middlewares — si no lo pones la petición se queda colgada
+
+4. return antes del res.status(404) — si no pones return, el código sigue
+   ejecutándose después y da error de "headers already sent"
+   MAL:  if (indice === -1) res.status(404).json({error:'No encontrado'});
+   BIEN: if (indice === -1) return res.status(404).json({error:'No encontrado'});
+
+5. El archivo .json tiene que estar en la MISMA carpeta que el .js
+
+6. npm install express — hacerlo dentro de la carpeta del ejercicio, no fuera
+
+7. Para parar el servidor: Ctrl + C en la terminal
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ CÓMO PROBAR SIN POSTMAN — SOLO CON THUNDER CLIENT (VS CODE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+GET    → selecciona GET,    pon la URL, dale Send
+POST   → selecciona POST,   pon la URL, en Body > JSON pon el objeto
+PUT    → selecciona PUT,    pon la URL con el id, en Body > JSON pon lo que cambias
+DELETE → selecciona DELETE, pon la URL con el id, dale Send
+
+Ejemplo URLs para probar el examen:
+  GET    http://localhost:5000/carta
+  POST   http://localhost:5000/carta          body: {"nombre":"Gazpacho","precio":7}
+  PUT    http://localhost:5000/carta/1        body: {"nombre":"Ensalada especial"}
+  DELETE http://localhost:5000/carta/1

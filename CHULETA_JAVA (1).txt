@@ -1,0 +1,335 @@
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                     CHULETA MAESTRA DE JAVA - EXAMEN                       ║
+║           Lee esto antes del examen. Todo sale de aquí.                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ EL ESQUELETO QUE SE REPITE EN TODOS LOS EJERCICIOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Todo ejercicio de Java de este estilo tiene siempre la misma estructura:
+
+  1. CLASE PEQUEÑA  → representa el objeto (Producto, Libro, Coche, Habitacion...)
+                      Tiene: atributos + constructor + getters + toString()
+
+  2. CLASE GESTORA  → maneja la lista de objetos (Tienda, Biblioteca, Parking...)
+                      Tiene: ArrayList + for para buscar + métodos de lógica + menu()
+
+  3. MAIN           → crea la gestora y llama a menu()
+
+Si te dan un enunciado nuevo, lo primero que haces es identificar:
+  - ¿Qué objeto voy a guardar?       → esa es tu clase pequeña
+  - ¿Quién los gestiona?             → esa es tu clase gestora
+  - ¿Qué operaciones hay que hacer?  → esos son tus métodos
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ EL MENÚ — SIEMPRE IGUAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+El menú SIEMPRE es un do/while con if/else if dentro.
+¿Por qué do/while? Porque tiene que mostrarse AL MENOS una vez.
+¿Por qué no switch? Puedes usar switch también, pero if/else if es más seguro.
+
+  Scanner sc = new Scanner(System.in);
+  int opcion = -1;
+
+  do {
+      System.out.println("1. Opcion A");
+      System.out.println("2. Opcion B");
+      System.out.println("0. Salir");
+      System.out.print("Opcion: ");
+      opcion = sc.nextInt();
+
+      if (opcion == 1) {
+          // hacer cosa A
+      } else if (opcion == 2) {
+          // hacer cosa B
+      } else if (opcion == 0) {
+          System.out.println("Hasta luego");
+      } else {
+          System.out.println("Opcion no valida");
+      }
+
+  } while (opcion != 0);
+
+  sc.close();
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ PROBLEMA TRAMPA: LEER TEXTO DESPUÉS DE UN NÚMERO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Cuando usas sc.nextInt() y luego quieres leer un String con sc.nextLine(),
+el nextLine() se come el salto de línea y no lee nada.
+
+SOLUCIÓN: Añade un sc.nextLine() vacío entre medias:
+
+  int numero = sc.nextInt();
+  sc.nextLine();            // <-- esta línea limpia el salto de línea
+  String texto = sc.nextLine();  // ahora sí funciona
+
+Esto pasa SIEMPRE que después de leer un número quieres leer un texto.
+Lo tienes en: Biblioteca, Tienda, Hotel, Videoclub, Baraja, Cafetería...
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ BUSCAR EN UN ARRAYLIST — SIEMPRE IGUAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Para buscar un objeto en una lista siempre haces lo mismo:
+un for que recorre todo y devuelve el primero que coincide, o null si no hay.
+
+  private Producto buscar(String nombre) {
+      for (int i = 0; i < lista.size(); i++) {
+          if (lista.get(i).getNombre().equals(nombre)) {
+              return lista.get(i);  // encontrado, salimos
+          }
+      }
+      return null;  // no estaba
+  }
+
+Si quieres búsqueda parcial (no hace falta escribir el nombre completo):
+  lista.get(i).getNombre().toLowerCase().contains(nombre.toLowerCase())
+
+Después de buscar, SIEMPRE compruebas si encontró algo:
+  Producto p = buscar("Coca-Cola");
+  if (p != null) {
+      // hacer algo con p
+  } else {
+      System.out.println("No encontrado");
+  }
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ CASOS POSIBLES EN EL EXAMEN Y DÓNDE TIRAR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CASO 1: "Hay productos con stock, el usuario compra y se descuenta"
+  → Mira java8 (Tienda) o java5 (MaquinaExpendedora)
+  → El objeto tiene int stock
+  → Al comprar: comprobar stock > 0, luego stock--  o  stock -= cantidad
+  → Código clave:
+        if (p.getStock() < cantidad) {
+            System.out.println("Stock insuficiente");
+            return;
+        }
+        p.setStock(p.getStock() - cantidad);
+
+──────────────────────────────────────────────────────────────
+
+CASO 2: "Hay que dar cambio con monedas"
+  → Mira java5 (MaquinaExpendedora), método devolverCambio()
+  → El truco es el algoritmo GREEDY: empiezas por la moneda más grande
+    y vas bajando. Cada vez usas las que puedas sin pasarte.
+  → Trabajas en CÉNTIMOS para evitar errores con decimales:
+        int cambioEnCentimos = (int) Math.round(cambio * 100);
+  → Bucle de mayor a menor:
+        for (int i = valoresMoneda.length - 1; i >= 0; i--) {
+            int valorCentimos = (int) Math.round(valoresMoneda[i] * 100);
+            int aUsar = cambioEnCentimos / valorCentimos;
+            aUsar = Math.min(aUsar, cantidadMoneda[i]);
+            cantidadMoneda[i] -= aUsar;
+            cambioEnCentimos  -= aUsar * valorCentimos;
+        }
+
+──────────────────────────────────────────────────────────────
+
+CASO 3: "Hay ejemplares/copias, se prestan y se devuelven"
+  → Mira java7 (Biblioteca) o java11 (Videoclub)
+  → El objeto tiene: int total  y  int prestados (o alquiladas)
+  → disponibles() = total - prestados
+  → Al prestar: comprobar disponibles() > 0, luego prestados++
+  → Al devolver: comprobar prestados > 0, luego prestados--
+  → Código clave:
+        public int disponibles() { return ejemplares - prestados; }
+        public boolean prestar() {
+            if (disponibles() <= 0) return false;
+            prestados++;
+            return true;
+        }
+        public boolean devolver() {
+            if (prestados <= 0) return false;
+            prestados--;
+            return true;
+        }
+
+──────────────────────────────────────────────────────────────
+
+CASO 4: "Cobrar por horas o días (parking, videoclub, hotel)"
+  → Mira java9 (Parking), java11 (Videoclub), java10 (Hotel)
+  → El objeto guarda cuándo entró (horaEntrada) o cuántas noches
+  → Al salir/devolver: calculas la diferencia y multiplicas por precio
+  → Código clave (parking):
+        int horas = horaSalida - coche.getHoraEntrada();
+        if (horas <= 0) horas = 1;  // mínimo 1 hora
+        double importe = horas * precioPorHora;
+        totalRecaudado += importe;
+
+──────────────────────────────────────────────────────────────
+
+CASO 5: "Transferir o mover algo entre dos objetos"
+  → Mira java6 (CuentaBancaria), método transferir()
+  → No repitas código: llama al método de cada objeto
+  → Código clave:
+        public boolean transferir(CuentaBancaria destino, double cantidad) {
+            if (retirar(cantidad)) {       // si se pudo quitar de aquí
+                destino.ingresar(cantidad); // lo ponemos en la otra
+                return true;
+            }
+            return false;
+        }
+
+──────────────────────────────────────────────────────────────
+
+CASO 6: "Hay plazas/habitaciones, comprobar si hay sitio"
+  → Mira java9 (Parking) o java10 (Hotel)
+  → Parking: compara lista.size() con capacidad máxima
+  → Hotel: cada habitación tiene boolean ocupada
+  → Código clave (parking):
+        if (cochesAparcados.size() >= capacidad) {
+            System.out.println("Parking lleno");
+            return;
+        }
+  → Código clave (hotel):
+        if (habitacion.isOcupada()) {
+            System.out.println("Ya está ocupada");
+            return false;
+        }
+        habitacion.setOcupada(true);
+
+──────────────────────────────────────────────────────────────
+
+CASO 7: "Generar algo aleatorio (contraseña, número, carta...)"
+  → Mira java2 (Contrasenha) o java3 (Baraja)
+  → Siempre usas Random
+  → Para un carácter aleatorio de un pool:
+        Random random = new Random();
+        String pool = "ABCDEFabcdef0123456789";
+        int indice = random.nextInt(pool.length());
+        char c = pool.charAt(indice);
+  → Para un número aleatorio entre 0 y N-1:
+        int n = random.nextInt(N);
+
+──────────────────────────────────────────────────────────────
+
+CASO 8: "Calcular totales (valor inventario, recaudación, energía...)"
+  → Mira java8 (Tienda método totalValorTienda) o java4 (estrategiaSobrecarga)
+  → Siempre es: acumulador = 0, for que recorre todo sumando
+  → Código clave:
+        double total = 0;
+        for (int i = 0; i < lista.size(); i++) {
+            total += lista.get(i).getPrecio() * lista.get(i).getStock();
+        }
+        System.out.printf("Total: %.2f€%n", total);
+
+──────────────────────────────────────────────────────────────
+
+CASO 9: "Comprobar condiciones (contraseña fuerte, objeto válido...)"
+  → Mira java2 (Contrasenha método esFuerte)
+  → Recorres la cadena o lista con un for y cuentas con contadores
+  → Código clave:
+        int mayusculas = 0, minusculas = 0, numeros = 0;
+        for (int i = 0; i < texto.length(); i++) {
+            char c = texto.charAt(i);
+            if (Character.isUpperCase(c)) mayusculas++;
+            else if (Character.isLowerCase(c)) minusculas++;
+            else if (Character.isDigit(c)) numeros++;
+        }
+        return mayusculas > 2 && minusculas > 2 && numeros > 5;
+
+──────────────────────────────────────────────────────────────
+
+CASO 10: "Buscar el mayor o menor de una lista"
+  → Mira java4 (InventarioJugador método estrategiaSobrecarga)
+  → Empiezas asumiendo que el primero es el mejor, luego comparas el resto
+  → Código clave:
+        int mejorValor = -1;
+        String mejorNombre = null;
+        for (int i = 0; i < lista.size(); i++) {
+            int valor = calcularAlgo(lista.get(i));
+            if (valor > mejorValor) {
+                mejorValor = valor;
+                mejorNombre = lista.get(i).getNombre();
+            }
+        }
+
+──────────────────────────────────────────────────────────────
+
+CASO 11: "Eliminar un objeto de la lista"
+  → Se usa lista.remove(indice) o lista.remove(objeto)
+  → Código clave:
+        for (int i = 0; i < lista.size(); i++) {
+            if (lista.get(i).getNombre().equals(nombre)) {
+                lista.remove(i);  // lo eliminamos
+                return true;
+            }
+        }
+        return false;  // no estaba
+
+──────────────────────────────────────────────────────────────
+
+CASO 12: "Mostrar solo los que cumplen una condición"
+  → For normal con un if dentro
+  → Código clave:
+        for (int i = 0; i < lista.size(); i++) {
+            if (lista.get(i).getStock() == 0) {  // condición que sea
+                System.out.println(lista.get(i));
+            }
+        }
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ COSAS QUE SIEMPRE SE OLVIDAN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. package javaX;  ← primera línea de todos los archivos si están en subcarpeta
+
+2. toString() en la clase pequeña:
+      @Override
+      public String toString() {
+          return nombre + " - " + String.format("%.2f", precio) + "€";
+      }
+   Sin toString(), al imprimir el objeto sale algo como "java5.Producto@1b6d3586"
+
+3. String.format("%.2f", numero)  ← para mostrar 2 decimales siempre
+   System.out.printf("Total: %.2f€%n", total)  ← lo mismo con printf
+
+4. Comparar Strings con .equals(), NO con ==
+   MALO:  if (nombre == "Coca-Cola")
+   BUENO: if (nombre.equals("Coca-Cola"))
+
+5. Comparar doubles con Math.abs para evitar errores:
+   MALO:  if (moneda == 0.10)
+   BUENO: if (Math.abs(moneda - 0.10) < 0.001)
+
+6. El constructor de ArrayList:
+   private ArrayList<Producto> lista = new ArrayList<>();
+   Necesitas: import java.util.ArrayList;
+
+7. sc.close() al final del menu() para cerrar el Scanner
+
+8. El nombre del archivo .java tiene que coincidir EXACTAMENTE
+   con el nombre de la clase pública que hay dentro.
+   Si la clase se llama MaquinaExpendedora, el archivo es MaquinaExpendedora.java
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ COMANDOS PARA EJECUTAR (desde C:\Users\Usuario\Desktop\nuevo)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+cd "C:\Users\Usuario\Desktop\nuevo"
+
+java2  (Contrasenha):     javac java2\Contrasenha.java java2\Main.java          → java java2.Main
+java3  (Baraja):          javac java3\Carta.java java3\Baraja.java java3\Main.java → java java3.Main
+java4  (Inventario):      javac java4\ObjetoInventario.java java4\InventarioJugador.java java4\Main.java → java java4.Main
+java5  (Expendedora):     javac java5\Producto.java java5\MaquinaExpendedora.java java5\Main.java → java java5.Main
+java6  (CuentaBancaria):  javac java6\CuentaBancaria.java java6\Main.java       → java java6.Main
+java7  (Biblioteca):      javac java7\Libro.java java7\Biblioteca.java          → java java7.Biblioteca
+java8  (Tienda):          javac java8\Tienda.java                               → java java8.Tienda
+java9  (Parking):         javac java9\Parking.java                              → java java9.Parking
+java10 (Hotel):           javac java10\Hotel.java                               → java java10.Hotel
+java11 (Videoclub):       javac java11\Videoclub.java                           → java java11.Videoclub
+cafe2  (Cafeteria):       javac cafe2\src\Cafe.java cafe2\src\Maquina.java cafe2\src\App.java → java -cp cafe2\src App

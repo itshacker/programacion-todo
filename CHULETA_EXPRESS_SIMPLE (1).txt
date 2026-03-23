@@ -1,0 +1,91 @@
+
+╔══════════════════════════════════════════════════════════╗
+║         CHULETA EXPRESS — MODO SUPERVIVENCIA            ║
+╚══════════════════════════════════════════════════════════╝
+
+LEE EL ENUNCIADO Y HAZTE ESTAS PREGUNTAS:
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ PREGUNTA 1: ¿Dice "servidor" o "Express" en el enunciado?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  NO → Copia ej1. Solo hay que hacer console.log("mensaje").
+        node index.js y listo.
+
+  SÍ → Sigue leyendo.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ PREGUNTA 2: ¿Dice GET, POST, PUT, DELETE con archivo .json?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SÍ → ABRE EJ6 (o bloqueC.js del examen, son iguales)
+        Cambia solo estas 3 cosas:
+          1. El nombre de la ruta:  /carta → /peliculas → /loquesea
+          2. El nombre del JSON:    carta.json → peliculas.json → loquesea.json
+          3. Los campos del objeto: nombre+precio → titulo+año → loquesea
+
+        El resto del código NO LO TOQUES. Es idéntico siempre.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ PREGUNTA 3: ¿Dice GET y POST pero SIN archivo .json?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SÍ → ABRE EJ3
+        Los datos están en un array dentro del .js, no en fichero.
+        Si dice "filtrar por precio" o "filtrar por algo" → usa req.query
+        Si no dice nada de filtrar → solo GET que devuelve el array y POST que añade.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ PREGUNTA 4: ¿Dice "Router" o "rutas modulares"?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SÍ → ABRE EJ4
+        Copia el express.Router() y el app.use('/ruta', router)
+        Cambia los nombres de las rutas.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ PREGUNTA 5: ¿Dice "middleware" o "función que se ejecuta
+             antes de cada petición"?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SÍ → ABRE EJ5
+        Copia el var requestTime = function(req, res, next) { }
+        Cambia el mensaje del console.log.
+        NO TE OLVIDES del next() dentro.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ PREGUNTA 6: ¿Solo dice rutas que devuelven mensajes?
+             (sin json, sin filtros, sin archivo)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SÍ → ABRE EJ2
+        Cada ruta hace res.json({ mensaje: 'lo que diga' })
+        Nada más.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ TU EXAMEN → ES LA PREGUNTA 2
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Pedía GET POST PUT DELETE con carta.json → ABRE EJ6
+  Solo cambiaste el nombre (bloqueC.js en vez de ejercicio6.js)
+  y la ruta (/carta en vez de /peliculas).
+  El código es COPIA EXACTA.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ LO QUE HACES SIEMPRE ANTES DE NADA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Crear carpeta
+  2. cd a esa carpeta en la terminal
+  3. npm init -y
+  4. npm install express
+  5. Crear el .js (copiar del ejercicio que corresponda)
+  6. node nombrearchivo.js

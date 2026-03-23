@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "nombre": "Ensalada César",
+    "precio": 8.50,
+    "categoria": "entrante"
+  },
+  {
+    "id": 2,
+    "nombre": "Sopa de tomate",
+    "precio": 6.00,
+    "categoria": "entrante"
+  },
+  {
+    "id": 3,
+    "nombre": "Filete de ternera",
+    "precio": 18.00,
+    "categoria": "principal"
+  },
+  {
+    "id": 4,
+    "nombre": "Pasta carbonara",
+    "precio": 12.50,
+    "categoria": "principal"
+  },
+  {
+    "id": 5,
+    "nombre": "Tarta de chocolate",
+    "precio": 5.00,
+    "categoria": "postre"
+  }
+]
